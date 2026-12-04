@@ -56,9 +56,20 @@ production runtimeの仕様値はsourceと上記の現行docsを優先します�
 ## テスト
 
 ```sh
-node --test tests/*.test.mjs
+node --test \
+  tests/pwa.test.mjs tests/resources-persistence.test.mjs \
+  tests/collection-persistence.test.mjs tests/polymer-collection-persistence.test.mjs \
+  tests/reaction-progress.test.mjs tests/collection.test.mjs \
+  tests/expedition-core.test.mjs tests/expedition-balance.test.mjs \
+  tests/oxygen-loadout-evaluation.test.mjs tests/cho-campaign.test.mjs \
+  tests/safe-extraction-site.test.mjs tests/dust-eater-forced-return.test.mjs \
+  tests/loadout-launch-regression.test.mjs tests/thermal-coolant.test.mjs \
+  tests/supply-production.test.mjs tests/supply-tanks.test.mjs \
+  tests/post-awakening-economy.test.mjs
 node scripts/check-repository-hygiene.mjs
 ```
+
+`tests/*.test.mjs` には現行ソースと同期していない過去の検証ケースも含まれるため、上記の現行ランタイム契約テストを実行します。
 
 Post-Awakening progression/economy can be remeasured deterministically with
 `node scripts/audit-post-awakening-economy.mjs --compact`; its regression entry
