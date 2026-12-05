@@ -65,7 +65,8 @@ node --test \
   tests/safe-extraction-site.test.mjs tests/dust-eater-forced-return.test.mjs \
   tests/loadout-launch-regression.test.mjs tests/thermal-coolant.test.mjs \
   tests/supply-production.test.mjs tests/supply-tanks.test.mjs \
-  tests/post-awakening-economy.test.mjs
+  tests/post-awakening-economy.test.mjs tests/craft-connections.test.mjs \
+  tests/veil.test.mjs
 node scripts/check-repository-hygiene.mjs
 ```
 
