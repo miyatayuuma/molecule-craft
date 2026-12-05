@@ -3,7 +3,8 @@ import {createMap,sampleLine} from '../src/veil/map.js';
 import {createRun,stepRun,beginBurst} from '../src/veil/engine.js';
 import {VEIL} from '../src/veil/config.js';
 import {createResources,RESOURCE_KEY} from '../src/veil/resources.js';
-import {WORKSPACE_STORAGE_KEY} from '../src/workspace-save.js?v=30';
+import {WORKSPACE_STORAGE_KEY} from '../src/workspace-persistence.js?v=1';
+import {migrateWorkspaceSave} from '../src/workspace-migrations.js?v=1';
 const memory=()=>{const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};};
 const storage=memory(),r=createResources({storage});
 assert.equal(r.state.elements.H,0);assert.equal(r.fillTankFromElements('propellant','hydrogen',1),false);
@@ -17,7 +18,7 @@ r.save();const reboot=createResources({storage});assert.equal(reboot.state.eleme
 const other=createResources({storage});reboot.collect(2,26);reboot.save();other.collect(8,26);assert.equal(other.save(),false);assert.ok(other.blocked);assert.equal(createResources({storage}).state.elements.H,10);
 for(const raw of ['{broken',JSON.stringify({...r.snapshot(),schemaVersion:99})]){const s=memory();s.setItem(RESOURCE_KEY,raw);const protectedSave=createResources({storage:s});assert.ok(protectedSave.blocked);protectedSave.collect(10,10);assert.equal(protectedSave.save(),false);assert.equal(s.getItem(RESOURCE_KEY),raw);}
 const legacy={schemaVersion:1,atoms:[{element:'H',position:[0,0,0]}],bonds:[],camera:{position:[5,4,7],target:[0,0,0],up:[0,1,0]},selected:0,focus:0,pivot:null};
-const old=memory();old.setItem(WORKSPACE_STORAGE_KEY,JSON.stringify(legacy));const migrated=createResources({storage:old});assert.deepEqual(migrated.state.workspace,legacy);migrated.collect(10,0);migrated.spend({H:1});migrated.workspaceAdapter.setItem(WORKSPACE_STORAGE_KEY,JSON.stringify({...legacy,atoms:[...legacy.atoms,{element:'H',position:[1,0,0]}]}));
+const old=memory();old.setItem(WORKSPACE_STORAGE_KEY,JSON.stringify(legacy));const migrated=createResources({storage:old});assert.deepEqual(migrated.state.workspace,migrateWorkspaceSave(legacy));migrated.collect(10,0);migrated.spend({H:1});migrated.workspaceAdapter.setItem(WORKSPACE_STORAGE_KEY,JSON.stringify({...migrateWorkspaceSave(legacy),atoms:[...legacy.atoms,{element:'H',position:[1,0,0]}]}));
 const atomic=JSON.parse(old.getItem(RESOURCE_KEY));assert.equal(atomic.elements.H,9);assert.equal(atomic.workspace.atoms.length,2);assert.equal(old.getItem(WORKSPACE_STORAGE_KEY),JSON.stringify(legacy),'Legacy checkpoint retained');
 const noSpace=createResources({storage:{getItem:()=>null,setItem:()=>{throw Error('Quota');}}});noSpace.collect(5,0);assert.equal(noSpace.save(),false);assert.match(noSpace.message,/保存できません/);
 const m1=createMap(42),m2=createMap(42),m3=createMap(43);assert.deepEqual(m1,m2);assert.deepEqual(m1.routes,m3.routes);assert.notDeepEqual(m1.fields,m3.fields);
